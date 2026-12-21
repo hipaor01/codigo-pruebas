@@ -1,0 +1,6 @@
+[project]
+name = "prueba-artifact-registry"
+version = "0.1.0"
+description = "Imagen mínima para probar la subida por pipeline a Artifact Registry"
+requires-python = ">=3.11"
+dependencies = []
