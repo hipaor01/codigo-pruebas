@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 def main() -> int:
     """Imprime información básica para verificar que la imagen se ha construido y ejecuta bien."""
     print("Imagen de prueba para Artifact Registry")
+    print("Versión:     2 (prueba de actualización del job)")
     print(f"Fecha UTC:   {datetime.now(timezone.utc).isoformat()}")
     print(f"Python:      {sys.version.split()[0]}")
     print(f"Plataforma:  {platform.platform()}")
