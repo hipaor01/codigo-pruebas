@@ -1,0 +1,8 @@
+[project]
+name = "prueba-bd"
+version = "0.1.0"
+description = "Job mínimo que lee credenciales de un secreto y ejecuta una consulta en PostgreSQL"
+requires-python = ">=3.11"
+dependencies = [
+    "psycopg[binary]>=3.2,<4",
+]

@@ -1,12 +1,16 @@
-name: Push image to Artifact Registry
+name: Build and push image (reusable)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "prueba/**"
-      - ".github/workflows/push-image.yml"
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      app:
+        description: "Carpeta de la tarea; es también el contexto de build y el nombre de la imagen"
+        required: true
+        type: string
+      job_name:
+        description: "Nombre del job de Cloud Run a actualizar tras publicar la imagen"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -15,7 +19,7 @@ permissions:
 env:
   # Definir en Settings > Secrets and variables > Actions > Variables
   REGISTRY: ${{ vars.GCP_REGION }}-docker.pkg.dev
-  IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GAR_REPOSITORY }}/prueba
+  IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GAR_REPOSITORY }}/${{ inputs.app }}
 
 jobs:
   build-and-push:
@@ -40,15 +44,23 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: prueba
+          context: ${{ inputs.app }}
           push: true
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
 
       - name: Update Cloud Run job
+        env:
+          JOB_NAME: ${{ inputs.job_name }}
+          REGION: ${{ vars.GCP_REGION }}
         run: |
-          gcloud run jobs update prueba \
-            --region "${{ vars.GCP_REGION }}" \
+          # El job puede no existir todavía (se crea con Terraform): no es un fallo del build.
+          if ! gcloud run jobs describe "${JOB_NAME}" --region "${REGION}" >/dev/null 2>&1; then
+            echo "::warning::El job de Cloud Run '${JOB_NAME}' no existe; imagen publicada pero sin actualizar job."
+            exit 0
+          fi
+          gcloud run jobs update "${JOB_NAME}" \
+            --region "${REGION}" \
             --image "${IMAGE}:${GITHUB_SHA}" \
             --update-env-vars "IMAGE_TAG=${GITHUB_SHA}"

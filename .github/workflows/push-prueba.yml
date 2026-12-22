@@ -1,0 +1,21 @@
+name: Push image prueba
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "prueba/**"
+      - ".github/workflows/push-prueba.yml"
+      - ".github/workflows/_build-push.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/_build-push.yml
+    with:
+      app: prueba
+      job_name: prueba
