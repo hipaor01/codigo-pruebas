@@ -45,3 +45,10 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
+
+      - name: Update Cloud Run job
+        run: |
+          gcloud run jobs update prueba \
+            --region "${{ vars.GCP_REGION }}" \
+            --image "${IMAGE}:${GITHUB_SHA}" \
+            --update-env-vars "IMAGE_TAG=${GITHUB_SHA}"
